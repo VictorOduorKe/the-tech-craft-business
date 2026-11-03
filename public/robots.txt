@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /admin/
+Disallow: /collaborator/
+Disallow: /partner/
+Disallow: /api/
+Disallow: /storage/projects/
+
+Sitemap: https://business.thetechcraft.co.ke/sitemap.xml

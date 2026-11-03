@@ -1,0 +1,30 @@
+#!/usr/bin/env php
+<?php
+
+if (!extension_loaded('dom') && file_exists(__DIR__.'/storage/php-extensions/ini')) {
+    putenv('PHP_INI_SCAN_DIR=:'.__DIR__.'/storage/php-extensions/ini');
+    $_ENV['PHP_INI_SCAN_DIR'] = ':'.__DIR__.'/storage/php-extensions/ini';
+    if (function_exists('pcntl_exec')) {
+        $args = array_slice($_SERVER['argv'], 1);
+        pcntl_exec(PHP_BINARY, [__FILE__, ...$args]);
+    }
+} else {
+    putenv('PHP_INI_SCAN_DIR=:'.__DIR__.'/storage/php-extensions/ini');
+    $_ENV['PHP_INI_SCAN_DIR'] = ':'.__DIR__.'/storage/php-extensions/ini';
+}
+
+use Illuminate\Foundation\Application;
+use Symfony\Component\Console\Input\ArgvInput;
+
+define('LARAVEL_START', microtime(true));
+
+// Register the Composer autoloader...
+require __DIR__.'/vendor/autoload.php';
+
+// Bootstrap Laravel and handle the command...
+/** @var Application $app */
+$app = require_once __DIR__.'/bootstrap/app.php';
+
+$status = $app->handleCommand(new ArgvInput);
+
+exit($status);
