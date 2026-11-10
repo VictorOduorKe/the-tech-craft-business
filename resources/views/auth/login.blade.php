@@ -65,11 +65,14 @@
         @enderror
       </div>
 
-      <div class="form-row form-row--between">
-        <label class="checkbox-label">
+      <div class="form-row form-row--between" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
+        <label class="checkbox-label" style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; cursor: pointer;">
           <input type="checkbox" name="remember" class="form-checkbox" />
           <span>Remember this session</span>
         </label>
+        <a href="{{ route('password.request') }}" style="font-size: 0.82rem; color: var(--navy-primary); text-decoration: none; font-weight: 600;">
+          Forgot password?
+        </a>
       </div>
 
       <button type="submit" class="primary-button primary-button--full">

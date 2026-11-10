@@ -79,6 +79,11 @@
                   </td>
                   <td style="text-align: right;">
                     <div style="display: flex; gap: 0.35rem; justify-content: flex-end; align-items: center; flex-wrap: wrap;">
+                      <a href="{{ route('admin.settings.addresses.edit', $address) }}" class="secondary-button" style="padding: 0.3rem 0.55rem; font-size: 0.75rem;">
+                        <x-icon name="edit" class="btn-icon" style="width: 13px; height: 13px;" />
+                        <span>Edit</span>
+                      </a>
+
                       @if (!$address->is_primary)
                         <form method="POST" action="{{ route('admin.settings.addresses.primary', $address) }}" style="display: inline;">
                           @csrf
@@ -103,88 +108,6 @@
                         </button>
                       </form>
                     </div>
-
-                    {{-- Collapsible Edit Form --}}
-                    <details style="margin-top: 0.5rem; text-align: left;">
-                      <summary style="font-size: 0.75rem; color: var(--navy-primary); cursor: pointer; text-decoration: underline;">
-                        Edit Details
-                      </summary>
-                      <form method="POST" action="{{ route('admin.settings.addresses.update', $address) }}" style="margin-top: 0.75rem; padding: 0.75rem; background: #f8fafc; border-radius: 6px; border: 1px solid #e2e8f0;">
-                        @csrf
-                        @method('PUT')
-
-                        <div class="form-group" style="margin-bottom: 0.5rem;">
-                          <label class="form-label" style="font-size: 0.75rem;">Location Label <span class="required-indicator">*</span></label>
-                          <input type="text" name="address_label" class="form-input" style="font-size: 0.8rem; padding: 0.4rem;" value="{{ old('address_label', $address->address_label) }}" required />
-                        </div>
-
-                        <div class="form-group" style="margin-bottom: 0.5rem;">
-                          <label class="form-label" style="font-size: 0.75rem;">Street Address <span class="required-indicator">*</span></label>
-                          <input type="text" name="address_line" class="form-input" style="font-size: 0.8rem; padding: 0.4rem;" value="{{ old('address_line', $address->address_line) }}" required />
-                        </div>
-
-                        <div class="form-row--2col" style="gap: 0.5rem;">
-                          <div class="form-group" style="margin-bottom: 0.5rem;">
-                            <label class="form-label" style="font-size: 0.75rem;">City <span class="required-indicator">*</span></label>
-                            <input type="text" name="city" class="form-input" style="font-size: 0.8rem; padding: 0.4rem;" value="{{ old('city', $address->city) }}" required />
-                          </div>
-                          <div class="form-group" style="margin-bottom: 0.5rem;">
-                            <label class="form-label" style="font-size: 0.75rem;">County</label>
-                            <input type="text" name="county" class="form-input" style="font-size: 0.8rem; padding: 0.4rem;" value="{{ old('county', $address->county) }}" />
-                          </div>
-                        </div>
-
-                        <div class="form-row--2col" style="gap: 0.5rem;">
-                          <div class="form-group" style="margin-bottom: 0.5rem;">
-                            <label class="form-label" style="font-size: 0.75rem;">Country <span class="required-indicator">*</span></label>
-                            <input type="text" name="country" class="form-input" style="font-size: 0.8rem; padding: 0.4rem;" value="{{ old('country', $address->country) }}" required />
-                          </div>
-                          <div class="form-group" style="margin-bottom: 0.5rem;">
-                            <label class="form-label" style="font-size: 0.75rem;">Postal Code</label>
-                            <input type="text" name="postal_code" class="form-input" style="font-size: 0.8rem; padding: 0.4rem;" value="{{ old('postal_code', $address->postal_code) }}" />
-                          </div>
-                        </div>
-
-                        <div class="form-row--2col" style="gap: 0.5rem;">
-                          <div class="form-group" style="margin-bottom: 0.5rem;">
-                            <label class="form-label" style="font-size: 0.75rem;">Phone</label>
-                            <input type="text" name="phone" class="form-input" style="font-size: 0.8rem; padding: 0.4rem;" value="{{ old('phone', $address->phone) }}" />
-                          </div>
-                          <div class="form-group" style="margin-bottom: 0.5rem;">
-                            <label class="form-label" style="font-size: 0.75rem;">Email</label>
-                            <input type="email" name="email" class="form-input" style="font-size: 0.8rem; padding: 0.4rem;" value="{{ old('email', $address->email) }}" />
-                          </div>
-                        </div>
-
-                        <div class="form-group" style="margin-bottom: 0.5rem;">
-                          <label class="form-label" style="font-size: 0.75rem;">Google Maps URL (HTTPS)</label>
-                          <input type="url" name="map_url" class="form-input" style="font-size: 0.8rem; padding: 0.4rem;" value="{{ old('map_url', $address->map_url) }}" placeholder="https://maps.google.com/..." />
-                        </div>
-
-                        <div class="form-row--2col" style="gap: 0.5rem; align-items: center;">
-                          <div class="form-group" style="margin-bottom: 0.5rem;">
-                            <label class="form-label" style="font-size: 0.75rem;">Order Index</label>
-                            <input type="number" name="display_order" class="form-input" style="font-size: 0.8rem; padding: 0.4rem;" value="{{ old('display_order', $address->display_order) }}" min="0" />
-                          </div>
-                          <div class="form-group" style="margin-bottom: 0.5rem; display: flex; gap: 1rem; padding-top: 1rem;">
-                            <label style="font-size: 0.75rem; display: flex; align-items: center; gap: 0.35rem;">
-                              <input type="checkbox" name="is_primary" value="1" {{ $address->is_primary ? 'checked' : '' }} />
-                              <span>Primary</span>
-                            </label>
-                            <label style="font-size: 0.75rem; display: flex; align-items: center; gap: 0.35rem;">
-                              <input type="checkbox" name="is_active" value="1" {{ $address->is_active ? 'checked' : '' }} />
-                              <span>Active</span>
-                            </label>
-                          </div>
-                        </div>
-
-                        <div style="margin-top: 0.5rem;">
-                          <button type="submit" class="primary-button" style="padding: 0.4rem 0.8rem; font-size: 0.8rem;">
-                            Save Changes
-                          </button>
-                        </div>
-                      </form>
-                    </details>
                   </td>
                 </tr>
               @endforeach
@@ -260,20 +183,22 @@
             <input type="number" id="display_order" name="display_order" class="form-input" value="{{ old('display_order', 0) }}" min="0" />
           </div>
 
-          <div class="form-group" style="display: flex; gap: 1.5rem; align-items: center; padding-top: 1.75rem;">
-            <label style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.88rem; cursor: pointer;">
-              <input type="checkbox" name="is_primary" value="1" {{ old('is_primary') ? 'checked' : '' }} />
-              <span>Set as Primary HQ</span>
-            </label>
+          <div class="form-group" style="justify-content: flex-end;">
+            <div style="display: flex; gap: 1.5rem; align-items: center; flex-wrap: wrap; margin-bottom: 0.6rem;">
+              <label class="form-check" style="width: auto; margin: 0;">
+                <input type="checkbox" name="is_primary" value="1" {{ old('is_primary') ? 'checked' : '' }} />
+                <span>Set as Primary HQ</span>
+              </label>
 
-            <label style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.88rem; cursor: pointer;">
-              <input type="checkbox" name="is_active" value="1" {{ old('is_active', true) ? 'checked' : '' }} />
-              <span>Active</span>
-            </label>
+              <label class="form-check" style="width: auto; margin: 0;">
+                <input type="checkbox" name="is_active" value="1" {{ old('is_active', true) ? 'checked' : '' }} />
+                <span>Active</span>
+              </label>
+            </div>
           </div>
         </div>
 
-        <div style="margin-top: 1.5rem;">
+        <div class="form-actions">
           <button type="submit" class="primary-button">
             <x-icon name="check" class="btn-icon" />
             <span>Save Location</span>

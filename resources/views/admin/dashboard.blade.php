@@ -79,7 +79,7 @@
                     @endif
                   </td>
                   <td><span class="status-pill status-pill--{{ $inquiry->status }}">{{ ucfirst(str_replace('_', ' ', $inquiry->status)) }}</span></td>
-                  <td>{{ $inquiry->created_at->format('M d, Y') }}</td>
+                  <td>{{ \Illuminate\Support\Carbon::parse($inquiry->created_at)->format('M d, Y') }}</td>
                 </tr>
               @endforeach
             </tbody>
@@ -103,7 +103,7 @@
               <span class="activity-dot"></span>
               <div class="activity-body">
                 <span class="activity-action">{{ $log->action }}</span>
-                <span class="activity-meta">by {{ $log->user?->name ?? 'Guest/System' }} &bull; {{ $log->created_at->diffForHumans() }}</span>
+                <span class="activity-meta">by {{ $log->user?->name ?? 'Guest/System' }} &bull; {{ \Illuminate\Support\Carbon::parse($log->created_at)->diffForHumans() }}</span>
               </div>
             </li>
           @endforeach

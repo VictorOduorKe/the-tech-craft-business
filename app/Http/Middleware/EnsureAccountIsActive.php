@@ -19,14 +19,17 @@ class EnsureAccountIsActive
     {
         $user = $request->user();
 
-        if ($user && $user->status !== UserStatus::ACTIVE) {
+        if ($user && ($user->status !== UserStatus::ACTIVE || $user->isBlocked())) {
             Auth::logout();
             $request->session()->invalidate();
             $request->session()->regenerateToken();
 
-            $message = $user->status === UserStatus::SUSPENDED
-                ? 'Your account has been suspended. Please contact system administration.'
-                : 'Your account is pending activation. Please check your invitation email.';
+            $message = match ($user->status) {
+                UserStatus::BLOCKED => 'Your account has been blocked by system administration.' . ($user->blocked_reason ? ' Reason: ' . $user->blocked_reason : ' Please contact support.'),
+                UserStatus::SUSPENDED => 'Your account has been suspended. Please contact system administration.',
+                UserStatus::PENDING_INVITATION => 'Your account is pending activation. Please check your invitation email.',
+                default => 'Your account is currently inactive.',
+            };
 
             return redirect()->route('login')->withErrors(['email' => $message]);
         }

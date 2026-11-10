@@ -69,15 +69,15 @@
           <input type="number" id="order_index" name="order_index" class="form-input" value="{{ old('order_index', 0) }}" min="0" />
         </div>
 
-        <div class="form-group" style="display: flex; align-items: center; padding-top: 1.8rem;">
-          <label class="form-checkbox" style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+        <div class="form-group" style="justify-content: flex-end;">
+          <label class="form-check" style="margin-bottom: 0.6rem;">
             <input type="checkbox" name="is_published" value="1" {{ old('is_published', true) ? 'checked' : '' }} />
-            <span style="font-weight: 600; color: #1e293b;">Publish immediately on live website</span>
+            <span>Publish immediately on live website</span>
           </label>
         </div>
       </div>
 
-      <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
+      <div class="form-actions">
         <button type="submit" class="primary-button">
           <x-icon name="check" class="btn-icon" />
           <span>Save Service</span>

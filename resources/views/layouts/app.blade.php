@@ -51,22 +51,39 @@
       'sameAs' => (!empty($businessSocialLinks) && $businessSocialLinks->isNotEmpty()) ? $businessSocialLinks->pluck('url')->values()->all() : null,
     ]), JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT) !!}
     </script>
+    @yield('head_preload')
+
+    {{-- DNS-prefetch and preconnect to Google Fonts --}}
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+    {{-- Optimized Non-render-blocking Google Fonts with display=swap and strictly required weights --}}
     <link
-      href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&family=Manrope:wght@400;500;600;700;800&family=Roboto+Slab:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap"
-      rel="stylesheet"
+      rel="preload"
+      as="style"
+      href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=Montserrat:wght@500;600;700;800&family=Roboto+Slab:wght@500&family=Space+Mono:wght@400&display=swap"
     />
-    <style>
-@import url('https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap');
-</style>
-    <link rel="stylesheet" href="{{ asset('styles.css') }}" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=Montserrat:wght@500;600;700;800&family=Roboto+Slab:wght@500&family=Space+Mono:wght@400&display=swap"
+      media="print"
+      onload="this.media='all'"
+    />
+    <noscript>
+      <link
+        rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=Montserrat:wght@500;600;700;800&family=Roboto+Slab:wght@500&family=Space+Mono:wght@400&display=swap"
+      />
+    </noscript>
+
+    {{-- Cache-busted Production Minified Stylesheet --}}
+    <link rel="stylesheet" href="{{ asset('styles.min.css') }}?v={{ file_exists(public_path('styles.min.css')) ? filemtime(public_path('styles.min.css')) : '1.0' }}" />
   </head>
   <body>
     <div class="page-shell">
       <header class="site-header">
         <a class="brand" href="{{ route('home') }}" aria-label="TheTechCraft home">
-          <img src="{{ asset('assets/logo.svg') }}" alt="TheTechCraft Logo" class="brand__logo-img" width="52" height="52" />
+          <img src="{{ asset('assets/logo.svg') }}" alt="TheTechCraft Logo" class="brand__logo-img" width="52" height="52" decoding="async" />
           <span class="brand__wordmark">
             <span class="brand__title">TheTechCraft</span>
             <span class="brand__tagline">
@@ -165,7 +182,7 @@
               <div class="footer-socials">
                 @if (!empty($businessSocialLinks) && $businessSocialLinks->isNotEmpty())
                   @foreach ($businessSocialLinks as $social)
-                    <a href="{{ $social->url }}" target="_blank" rel="noopener noreferrer" aria-label="{{ $social->label ?? $social->platform }}" class="social-icon-link">
+                    <a href="{{ $social->safe_url ?? $social->url }}" target="_blank" rel="noopener noreferrer" aria-label="{{ $social->label ?? $social->platform ?? $social->name }}" class="social-icon-link" title="{{ $social->label ?? $social->name }}">
                       <x-icon :name="$social->icon ?? 'link'" class="social-icon" />
                     </a>
                   @endforeach
@@ -292,5 +309,6 @@
         });
       })();
     </script>
+    @stack('scripts')
   </body>
 </html>

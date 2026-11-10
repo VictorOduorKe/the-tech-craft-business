@@ -22,6 +22,11 @@ class AddressController extends Controller
         return view('admin.settings.addresses', compact('addresses'));
     }
 
+    public function edit(BusinessAddress $address): View
+    {
+        return view('admin.settings.addresses.edit', compact('address'));
+    }
+
     public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate([

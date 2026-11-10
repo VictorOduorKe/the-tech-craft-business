@@ -28,7 +28,7 @@
 
     <div class="article-author-card">
       <div class="author-info">
-        <h3>About the Author</h3>
+        <h2>About the Author</h2>
         <p><strong>{{ $article->author->name }}</strong> is part of TheTechCraft engineering and architecture team.</p>
       </div>
     </div>

@@ -125,6 +125,13 @@ class SettingController extends Controller
         return view('admin.settings.social', compact('socialLinks', 'icons'));
     }
 
+    public function editSocial(SocialLink $socialLink): View
+    {
+        $icons = IconCatalogue::list();
+
+        return view('admin.settings.social-edit', compact('socialLink', 'icons'));
+    }
+
     public function storeSocial(Request $request): RedirectResponse
     {
         $validated = $request->validate([

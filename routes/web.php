@@ -9,16 +9,22 @@ use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\DiagnosticsController as AdminDiagnosticsController;
 use App\Http\Controllers\Admin\FounderController as AdminFounderController;
 use App\Http\Controllers\Admin\InquiryController as AdminInquiryController;
+use App\Http\Controllers\Admin\InvitationController as AdminInvitationController;
+use App\Http\Controllers\Admin\ManagedIconController as AdminManagedIconController;
+use App\Http\Controllers\Admin\ManagedLinkController as AdminManagedLinkController;
+use App\Http\Controllers\Admin\MonitoringController as AdminMonitoringController;
 use App\Http\Controllers\Admin\PartnerController as AdminPartnerController;
 use App\Http\Controllers\Admin\ProjectAssignmentController as AdminProjectAssignmentController;
 use App\Http\Controllers\Admin\ProjectAttachmentController as AdminProjectAttachmentController;
 use App\Http\Controllers\Admin\ProjectController as AdminProjectController;
+use App\Http\Controllers\Admin\ProjectImageController as AdminProjectImageController;
 use App\Http\Controllers\Admin\SecurityMonitoringController as AdminSecurityMonitoringController;
 use App\Http\Controllers\Admin\ServiceController as AdminServiceController;
 use App\Http\Controllers\Admin\SettingController as AdminSettingController;
 use App\Http\Controllers\Admin\TestimonialController as AdminTestimonialController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\Auth\AuthController;
+use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Collaborator\PortalController as CollaboratorPortalController;
 use App\Http\Controllers\Partner\PortalController as PartnerPortalController;
 use App\Http\Controllers\Public\PublicController;
@@ -82,10 +88,20 @@ Route::get('/terms', [PublicController::class, 'terms'])->name('terms');
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
     Route::post('/login', [AuthController::class, 'login'])->name('login.submit');
-    Route::get('/invitation/{token}', [AuthController::class, 'showInvitation'])->name('invitation.accept');
-    Route::post('/invitation/{token}', [AuthController::class, 'acceptInvitation'])
+    Route::get('/accept-invitation/{token}', [AuthController::class, 'showInvitation'])->name('invitation.accept');
+    Route::get('/invitation/{token}', [AuthController::class, 'showInvitation'])->name('invitation.accept.legacy');
+    Route::post('/accept-invitation/{token}', [AuthController::class, 'acceptInvitation'])
         ->name('invitation.submit')
         ->middleware('throttle:invitations');
+    Route::post('/invitation/{token}', [AuthController::class, 'acceptInvitation'])
+        ->name('invitation.submit.legacy')
+        ->middleware('throttle:invitations');
+
+    // Password Reset Routes
+    Route::get('/forgot-password', [PasswordResetController::class, 'showLinkRequestForm'])->name('password.request');
+    Route::post('/forgot-password', [PasswordResetController::class, 'sendResetLinkEmail'])->name('password.email');
+    Route::get('/reset-password/{token}', [PasswordResetController::class, 'showResetForm'])->name('password.reset');
+    Route::post('/reset-password', [PasswordResetController::class, 'reset'])->name('password.update');
 });
 
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout')->middleware('auth');
@@ -104,22 +120,64 @@ Route::middleware(['auth', 'active', 'role:super_admin,admin'])
         // Content Management & Practice Areas
         Route::resource('services', AdminServiceController::class)->except(['show']);
         Route::resource('projects', AdminProjectController::class)->except(['show']);
+        Route::post('/projects/{project}/images', [AdminProjectImageController::class, 'store'])->name('projects.images.store');
+        Route::patch('/projects/{project}/images/{image}', [AdminProjectImageController::class, 'update'])->name('projects.images.update');
+        Route::delete('/projects/{project}/images/{image}', [AdminProjectImageController::class, 'destroy'])->name('projects.images.destroy');
+        Route::post('/projects/{project}/images/{image}/featured', [AdminProjectImageController::class, 'setFeatured'])->name('projects.images.featured');
+        Route::post('/projects/{project}/images/reorder', [AdminProjectImageController::class, 'reorder'])->name('projects.images.reorder');
         Route::resource('testimonials', AdminTestimonialController::class)->except(['show']);
         Route::resource('articles', AdminArticleController::class)->except(['show']);
         Route::resource('founders', AdminFounderController::class)->except(['show']);
         Route::post('/founders/{founder}/toggle', [AdminFounderController::class, 'toggleActive'])->name('founders.toggle');
+
+        // Centralized Link Management
+        Route::resource('links', AdminManagedLinkController::class)->except(['show']);
+        Route::match(['post', 'patch'], '/links/{link}/toggle', [AdminManagedLinkController::class, 'toggle'])->name('links.toggle');
+        Route::post('/links/reorder', [AdminManagedLinkController::class, 'reorder'])->name('links.reorder');
+
+        // Centralized Icon Management
+        Route::resource('icons', AdminManagedIconController::class)->except(['show']);
+        Route::match(['post', 'patch'], '/icons/{icon}/toggle', [AdminManagedIconController::class, 'toggle'])->name('icons.toggle');
+
+        // Account Invitation Management
+        Route::get('/invitations', [AdminInvitationController::class, 'index'])->name('invitations.index');
+        Route::post('/invitations/send', [AdminInvitationController::class, 'send'])->name('invitations.send');
+        Route::post('/invitations/bulk-send', [AdminInvitationController::class, 'bulkSend'])->name('invitations.bulk_send');
+        Route::post('/invitations/{invitation}/resend', [AdminInvitationController::class, 'resend'])->name('invitations.resend');
+        Route::post('/invitations/{invitation}/revoke', [AdminInvitationController::class, 'revoke'])->name('invitations.revoke');
+
+        // System Analytics & Monitoring
+        Route::prefix('monitoring')->name('monitoring.')->group(function () {
+            Route::get('/', [AdminMonitoringController::class, 'analytics'])->name('index');
+            Route::get('/analytics', [AdminMonitoringController::class, 'analytics'])->name('analytics');
+            Route::get('/analytics/data', [AdminMonitoringController::class, 'analyticsData'])->name('analytics.data');
+            Route::get('/user-activities', [AdminMonitoringController::class, 'userActivities'])->name('user-activities');
+            Route::get('/user-activities/{activity}', [AdminMonitoringController::class, 'activityDetail'])->name('user-activities.detail');
+            Route::get('/activity/{activity}', [AdminMonitoringController::class, 'activityDetail'])->name('activity.detail');
+            Route::get('/operations', [AdminMonitoringController::class, 'operations'])->name('operations');
+            Route::get('/authentication', [AdminMonitoringController::class, 'authentication'])->name('authentication');
+            Route::get('/errors', [AdminMonitoringController::class, 'errors'])->name('errors');
+            Route::post('/errors/{error}/resolve', [AdminMonitoringController::class, 'resolveError'])->name('errors.resolve');
+            Route::delete('/errors/{error}', [AdminMonitoringController::class, 'destroyError'])->name('errors.destroy');
+            Route::post('/errors/clear-resolved', [AdminMonitoringController::class, 'clearResolvedErrors'])->name('errors.clear-resolved');
+            Route::post('/errors/clear_resolved', [AdminMonitoringController::class, 'clearResolvedErrors'])->name('errors.clear_resolved');
+            Route::get('/health', [AdminMonitoringController::class, 'health'])->name('health');
+            Route::post('/health/refresh', [AdminMonitoringController::class, 'refreshHealth'])->name('health.refresh');
+        });
 
         // Platform & Brand Settings
         Route::get('/settings/business', [AdminSettingController::class, 'business'])->name('settings.business');
         Route::put('/settings/business', [AdminSettingController::class, 'updateBusiness'])->name('settings.business.update');
         Route::get('/settings/addresses', [AdminAddressController::class, 'index'])->name('settings.addresses');
         Route::post('/settings/addresses', [AdminAddressController::class, 'store'])->name('settings.addresses.store');
+        Route::get('/settings/addresses/{address}/edit', [AdminAddressController::class, 'edit'])->name('settings.addresses.edit');
         Route::put('/settings/addresses/{address}', [AdminAddressController::class, 'update'])->name('settings.addresses.update');
         Route::delete('/settings/addresses/{address}', [AdminAddressController::class, 'destroy'])->name('settings.addresses.destroy');
         Route::post('/settings/addresses/{address}/primary', [AdminAddressController::class, 'setPrimary'])->name('settings.addresses.primary');
         Route::post('/settings/addresses/{address}/toggle', [AdminAddressController::class, 'toggleActive'])->name('settings.addresses.toggle');
         Route::get('/settings/social', [AdminSettingController::class, 'social'])->name('settings.social');
         Route::post('/settings/social', [AdminSettingController::class, 'storeSocial'])->name('settings.social.store');
+        Route::get('/settings/social/{socialLink}/edit', [AdminSettingController::class, 'editSocial'])->name('settings.social.edit');
         Route::put('/settings/social/{socialLink}', [AdminSettingController::class, 'updateSocial'])->name('settings.social.update');
         Route::post('/settings/social/{socialLink}/toggle', [AdminSettingController::class, 'toggleSocial'])->name('settings.social.toggle');
         Route::delete('/settings/social/{socialLink}', [AdminSettingController::class, 'destroySocial'])->name('settings.social.destroy');
@@ -174,7 +232,15 @@ Route::middleware(['auth', 'active', 'role:super_admin,admin'])
             Route::post('/diagnostics/errors/clear-resolved', [AdminDiagnosticsController::class, 'clearResolved'])->name('diagnostics.errors.clear_resolved');
             Route::get('/users', [AdminUserController::class, 'index'])->name('users.index');
             Route::post('/users', [AdminUserController::class, 'store'])->name('users.store');
+            Route::get('/users/{user}', [AdminUserController::class, 'show'])->name('users.show');
+            Route::get('/users/{user}/edit', [AdminUserController::class, 'edit'])->name('users.edit');
             Route::put('/users/{user}', [AdminUserController::class, 'update'])->name('users.update');
+            Route::post('/users/{user}/activate', [AdminUserController::class, 'activate'])->name('users.activate');
+            Route::post('/users/{user}/block', [AdminUserController::class, 'block'])->name('users.block');
+            Route::post('/users/{user}/unblock', [AdminUserController::class, 'unblock'])->name('users.unblock');
+            Route::post('/users/{user}/reset-password', [AdminUserController::class, 'resetPassword'])->name('users.reset_password');
+            Route::delete('/users/{user}', [AdminUserController::class, 'destroy'])->name('users.destroy');
+            Route::post('/users/{id}/restore', [AdminUserController::class, 'restore'])->name('users.restore');
         });
     });
 

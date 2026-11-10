@@ -48,25 +48,28 @@
 
       <div class="form-row--2col">
         <div class="form-group">
-          <label class="form-label" for="profile_image">Profile Photograph (JPG, PNG, WebP &bull; Max 5MB)</label>
-          <input type="file" id="profile_image" name="profile_image" class="form-input form-file-input" accept="image/jpeg,image/png,image/webp" />
+          <x-file-upload
+            id="profile_image"
+            name="profile_image"
+            label="Profile Photograph"
+            subhint="JPG, PNG, WebP &bull; Max 5MB"
+            accept="image/jpeg,image/png,image/webp"
+          />
           <div id="image_preview_container" style="margin-top: 0.75rem; display: none;">
             <img id="image_preview" src="" alt="Preview" style="width: 80px; height: 80px; border-radius: 50%; object-fit: cover; border: 2px solid #141a70;" />
           </div>
         </div>
 
-        <div class="form-group">
-          <div class="form-row--2col" style="gap: 1rem;">
-            <div>
-              <label class="form-label" for="display_order">Display Sequence</label>
-              <input type="number" id="display_order" name="display_order" class="form-input" value="{{ old('display_order', 0) }}" min="0" />
-            </div>
-            <div style="display: flex; align-items: center; padding-top: 1.8rem;">
-              <label class="form-checkbox" style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
-                <input type="checkbox" name="is_active" value="1" {{ old('is_active', true) ? 'checked' : '' }} />
-                <span style="font-weight: 600; color: #1e293b;">Visible on public About page</span>
-              </label>
-            </div>
+        <div class="form-row--2col">
+          <div class="form-group">
+            <label class="form-label" for="display_order">Display Sequence</label>
+            <input type="number" id="display_order" name="display_order" class="form-input" value="{{ old('display_order', 0) }}" min="0" />
+          </div>
+          <div class="form-group" style="justify-content: flex-end;">
+            <label class="form-check" style="margin-bottom: 0.6rem;">
+              <input type="checkbox" name="is_active" value="1" {{ old('is_active', true) ? 'checked' : '' }} />
+              <span>Visible on public About page</span>
+            </label>
           </div>
         </div>
       </div>
@@ -111,7 +114,7 @@
         </div>
       </div>
 
-      <div style="display: flex; gap: 1rem; margin-top: 2rem; border-top: 1px solid #e2e8f0; padding-top: 1.5rem;">
+      <div class="form-actions">
         <button type="submit" class="primary-button">
           <x-icon name="check" class="btn-icon" />
           <span>Save Founder Profile</span>

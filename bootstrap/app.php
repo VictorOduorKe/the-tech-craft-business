@@ -96,6 +96,19 @@ $app = Application::configure(basePath: $basePath)
                     'last_seen_at' => now(),
                     'status' => 'new',
                 ]);
+
+                \App\Models\ActivityLog::record([
+                    'event_type' => \App\Models\ActivityLog::EVENT_SYSTEM_ERROR,
+                    'module' => \App\Models\ActivityLog::MODULE_SYSTEM,
+                    'description' => "System Exception: {$category} - {$message}",
+                    'status' => 'failed',
+                    'metadata' => [
+                        'exception' => $category,
+                        'message' => $message,
+                        'file' => $e->getFile(),
+                        'line' => $e->getLine(),
+                    ],
+                ]);
             } catch (\Throwable) {
                 // Suppress recursive error reporting failures
             }

@@ -6,7 +6,9 @@ use App\Enums\UserRole;
 use App\Enums\UserStatus;
 use App\Http\Controllers\Controller;
 use App\Models\ActivityLog;
+use App\Models\Invitation;
 use App\Models\User;
+use App\Services\InvitationService;
 use App\Services\SecurityMonitor;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -19,7 +21,8 @@ use Illuminate\View\View;
 class AuthController extends Controller
 {
     public function __construct(
-        protected SecurityMonitor $securityMonitor
+        protected SecurityMonitor $securityMonitor,
+        protected InvitationService $invitationService
     ) {}
     public function showLogin(): View|RedirectResponse
     {
@@ -117,18 +120,36 @@ class AuthController extends Controller
             ])->onlyInput('email');
         }
 
-        if ($user->status === UserStatus::SUSPENDED) {
+        if ($user->status === UserStatus::BLOCKED || $user->status === UserStatus::SUSPENDED || $user->isBlocked()) {
             $this->securityMonitor->recordEvent(
-                'suspended_account_access_attempt',
+                'blocked_account_access_attempt',
                 'medium',
                 $normalizedEmail,
                 $request->ip(),
-                $request->userAgent()
+                $request->userAgent(),
+                ['reason' => $user->blocked_reason]
             );
 
-            return back()->withErrors([
-                'email' => 'Your account has been suspended. Please contact platform administration.',
-            ])->onlyInput('email');
+            ActivityLog::record([
+                'user_id' => $user->id,
+                'event_type' => ActivityLog::EVENT_LOGIN_FAILED,
+                'module' => ActivityLog::MODULE_AUTH,
+                'description' => "Blocked user attempted authentication: {$user->email}",
+                'status' => 'failed',
+                'metadata' => [
+                    'reason' => $user->blocked_reason,
+                    'blocked_at' => $user->blocked_at?->toIso8601String(),
+                ],
+            ]);
+
+            $message = 'Your account has been blocked.';
+            if ($user->blocked_reason) {
+                $message .= ' Reason: ' . $user->blocked_reason;
+            } else {
+                $message .= ' Please contact platform administration.';
+            }
+
+            return back()->withErrors(['email' => $message])->onlyInput('email');
         }
 
         if ($user->status === UserStatus::PENDING_INVITATION) {
@@ -139,6 +160,8 @@ class AuthController extends Controller
 
         RateLimiter::clear($throttleKey);
         RateLimiter::clear($ipThrottleKey);
+
+        $user->update(['last_login_at' => now()]);
 
         Auth::login($user, $request->boolean('remember'));
         $request->session()->regenerate();
@@ -165,19 +188,36 @@ class AuthController extends Controller
 
     public function showInvitation(string $token): View|RedirectResponse
     {
-        $user = User::where('invitation_token', $token)
+        $invitation = $this->invitationService->findValidInvitation($token);
+
+        if ($invitation) {
+            $user = $invitation->user ?? new User([
+                'name' => $invitation->name,
+                'email' => $invitation->email,
+            ]);
+
+            return view('auth.invitation', [
+                'user' => $user,
+                'invitation' => $invitation,
+                'token' => $token,
+            ]);
+        }
+
+        // Backward compatibility fallback for legacy plain token on users table
+        $legacyUser = User::where('invitation_token', $token)
             ->where('status', UserStatus::PENDING_INVITATION)
             ->where('invitation_expires_at', '>', now())
             ->first();
 
-        if (! $user) {
+        if (! $legacyUser) {
             return redirect()->route('login')->withErrors([
                 'email' => 'This invitation link is invalid or has expired. Please request a new invitation.',
             ]);
         }
 
         return view('auth.invitation', [
-            'user' => $user,
+            'user' => $legacyUser,
+            'invitation' => null,
             'token' => $token,
         ]);
     }
@@ -193,45 +233,59 @@ class AuthController extends Controller
             ]);
         }
 
-        $user = User::where('invitation_token', $token)
-            ->where('status', UserStatus::PENDING_INVITATION)
-            ->where('invitation_expires_at', '>', now())
-            ->first();
-
-        if (! $user) {
-            RateLimiter::hit($throttleKey, 900);
-
-            return redirect()->route('login')->withErrors([
-                'email' => 'This invitation link is invalid or has expired.',
-            ]);
-        }
-
         $validated = $request->validate([
             'password' => ['required', 'string', 'min:8', 'confirmed'],
         ]);
 
-        RateLimiter::clear($throttleKey);
+        try {
+            $user = $this->invitationService->acceptInvitation($token, $validated['password']);
+        } catch (\InvalidArgumentException $e) {
+            // Check legacy token on User as fallback
+            $legacyUser = User::where('invitation_token', $token)
+                ->where('status', UserStatus::PENDING_INVITATION)
+                ->where('invitation_expires_at', '>', now())
+                ->first();
 
-        $user->update([
-            'password' => Hash::make($validated['password']),
-            'status' => UserStatus::ACTIVE,
-            'invitation_token' => null,
-            'invitation_expires_at' => null,
-            'email_verified_at' => now(),
-        ]);
+            if (! $legacyUser) {
+                RateLimiter::hit($throttleKey, 900);
+                return redirect()->route('login')->withErrors([
+                    'email' => $e->getMessage(),
+                ]);
+            }
+
+            $legacyUser->update([
+                'password' => Hash::make($validated['password']),
+                'status' => UserStatus::ACTIVE,
+                'invitation_token' => null,
+                'invitation_expires_at' => null,
+                'email_verified_at' => now(),
+                'last_login_at' => now(),
+            ]);
+
+            $user = $legacyUser;
+        }
+
+        RateLimiter::clear($throttleKey);
 
         Auth::login($user);
         $request->session()->regenerate();
 
-        ActivityLog::log('invitation.accepted', $user);
+        ActivityLog::record([
+            'user_id' => $user->id,
+            'event_type' => ActivityLog::EVENT_LOGIN,
+            'module' => ActivityLog::MODULE_AUTH,
+            'description' => "User activated account and authenticated: {$user->email}",
+            'status' => 'success',
+        ]);
 
         $targetUrl = match ($user->role) {
             UserRole::SUPER_ADMIN, UserRole::ADMIN => route('admin.dashboard'),
             UserRole::COLLABORATOR => route('collaborator.dashboard'),
             UserRole::PARTNER => route('partner.dashboard'),
+            UserRole::VOLUNTEER => route('home'),
         };
 
-        return redirect()->to($targetUrl)->with('status', 'Your account has been activated successfully!');
+        return redirect()->to($targetUrl)->with('status', 'Your account has been activated successfully! Welcome to TheTechCraft.');
     }
 
     protected function redirectForRole(User $user): RedirectResponse
@@ -240,6 +294,7 @@ class AuthController extends Controller
             UserRole::SUPER_ADMIN, UserRole::ADMIN => redirect()->intended(route('admin.dashboard')),
             UserRole::COLLABORATOR => redirect()->intended(route('collaborator.dashboard')),
             UserRole::PARTNER => redirect()->intended(route('partner.dashboard')),
+            UserRole::VOLUNTEER => redirect()->intended(route('home')),
         };
     }
 }

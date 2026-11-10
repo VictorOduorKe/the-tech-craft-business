@@ -195,9 +195,13 @@
           </div>
 
           <div class="form-group">
-            <label for="attachment" class="form-label">Supporting Document (PDF, Word, or Image - max 10MB)</label>
-            <input type="file" id="attachment" name="attachment" accept=".pdf,.doc,.docx,.png,.jpg,.webp" class="form-file-input" />
-            @error('attachment') <p class="form-error">{{ $message }}</p> @enderror
+            <x-file-upload
+              id="attachment"
+              name="attachment"
+              label="Supporting Document"
+              subhint="PDF, Word, or Image (max 10MB)"
+              accept=".pdf,.doc,.docx,.png,.jpg,.webp"
+            />
           </div>
 
           <button type="submit" class="primary-button primary-button--full">
@@ -208,4 +212,7 @@
     </div>
   </div>
 </section>
+@push('scripts')
+  <script src="{{ asset('file-upload.js') }}?v={{ file_exists(public_path('file-upload.js')) ? filemtime(public_path('file-upload.js')) : '1.0' }}" defer></script>
+@endpush
 @endsection

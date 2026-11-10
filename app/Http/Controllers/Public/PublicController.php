@@ -19,6 +19,7 @@ use App\Models\Testimonial;
 use App\Services\BusinessAddressService;
 use App\Services\BusinessSettingsService;
 use App\Services\BusinessSocialLinksService;
+use App\Services\ManagedLinkService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -30,10 +31,11 @@ class PublicController extends Controller
     public function home(): View
     {
         $services = Service::where('is_published', true)->orderBy('order_index')->take(6)->get();
-        $projects = Project::where('is_published', true)->orderBy('order_index')->take(3)->get();
+        $projects = Project::with(['images', 'featuredImage'])->where('is_published', true)->orderBy('order_index')->take(3)->get();
         $testimonials = Testimonial::where('is_published', true)->orderBy('order_index')->take(3)->get();
         $articles = Article::where('is_published', true)->latest('published_at')->take(3)->get();
-        $socialLinks = app(BusinessSocialLinksService::class)->getActive();
+        $managedSocial = app(ManagedLinkService::class)->getSocialLinks();
+        $socialLinks = $managedSocial->isNotEmpty() ? $managedSocial : app(BusinessSocialLinksService::class)->getActive();
 
         $allSettings = app(BusinessSettingsService::class)->getAll();
         $primaryAddress = app(BusinessAddressService::class)->getPrimary();
@@ -69,14 +71,20 @@ class PublicController extends Controller
 
     public function projects(): View
     {
-        $projects = Project::where('is_published', true)->orderBy('order_index')->get();
+        $projects = Project::with(['images', 'featuredImage'])
+            ->where('is_published', true)
+            ->orderBy('order_index')
+            ->get();
 
         return view('pages.projects', compact('projects'));
     }
 
     public function projectDetail(string $slug): View
     {
-        $project = Project::with(['services', 'client'])->where('slug', $slug)->where('is_published', true)->firstOrFail();
+        $project = Project::with(['services', 'client', 'images', 'featuredImage'])
+            ->where('slug', $slug)
+            ->where('is_published', true)
+            ->firstOrFail();
 
         return view('pages.project-detail', compact('project'));
     }

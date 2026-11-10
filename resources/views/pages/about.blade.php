@@ -75,7 +75,7 @@
         <div class="founder-card">
           <div class="founder-card__header">
             @if ($founder->image_url)
-              <img src="{{ $founder->image_url }}" alt="{{ $founder->name }}" class="founder-card__avatar" loading="lazy" />
+              <img src="{{ $founder->image_url }}" alt="{{ $founder->name }}" class="founder-card__avatar" width="84" height="84" loading="lazy" decoding="async" />
             @else
               <div class="founder-card__avatar-fallback" aria-label="{{ $founder->name }}">
                 {{ $founder->initials }}

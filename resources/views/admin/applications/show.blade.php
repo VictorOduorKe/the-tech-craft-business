@@ -164,10 +164,12 @@
               <textarea id="reject_notes" name="admin_notes" class="form-input" rows="2" placeholder="e.g. Outside our current architectural focus."></textarea>
             </div>
 
-            <button type="submit" class="secondary-button" style="width: 100%; color: #dc2626; border-color: #fca5a5;">
-              <x-icon name="close" class="btn-icon" />
-              <span>Decline Application</span>
-            </button>
+            <div class="form-actions" style="margin-top: 1rem; padding-top: 0; border-top: none;">
+              <button type="submit" class="secondary-button" style="width: 100%; color: #dc2626; border-color: #fca5a5;">
+                <x-icon name="close" class="btn-icon" />
+                <span>Decline Application</span>
+              </button>
+            </div>
           </form>
         </div>
       </div>
@@ -192,11 +194,84 @@
           <h2 class="panel-title">Decision Concluded</h2>
         </div>
         <div class="panel-body">
-          <p style="color: #475569; font-size: 0.9rem;">
+          <p style="color: #475569; font-size: 0.9rem; margin: 0;">
             This application is currently marked as <strong>{{ ucfirst(str_replace('_', ' ', $application->status)) }}</strong>.
           </p>
         </div>
       </div>
+
+      {{-- Account Invitation Status for Approved Applications --}}
+      @if ($application->status === 'approved')
+        <div class="content-panel" style="margin-bottom: 1.5rem;">
+          <div class="panel-header">
+            <h2 class="panel-title">Account Invitation Status</h2>
+          </div>
+          <div class="panel-body">
+            @php $invite = $application->latestInvitation; @endphp
+            @if ($invite)
+              <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.75rem;">
+                <span class="status-pill status-pill--{{ $invite->status->value }}">
+                  {{ $invite->status->label() }}
+                </span>
+                <span style="font-size: 0.8rem; color: #64748b;">
+                  Expires: {{ $invite->expires_at->format('M d, Y H:i') }}
+                </span>
+              </div>
+              <p style="font-size: 0.85rem; color: #475569; margin-bottom: 1rem;">
+                Recipient: <strong>{{ $invite->email }}</strong><br>
+                Invited By: {{ $invite->inviter?->name ?? 'System' }} on {{ $invite->created_at->format('M d, Y') }}
+              </p>
+
+              @if ($invite->status === \App\Enums\InvitationStatus::PENDING)
+                <div style="display: flex; gap: 0.5rem;">
+                  <form method="POST" action="{{ route('admin.invitations.resend', $invite) }}" style="flex: 1;">
+                    @csrf
+                    <button type="submit" class="secondary-button" style="width: 100%; font-size: 0.85rem;">
+                      <x-icon name="mail" class="btn-icon" />
+                      <span>Resend</span>
+                    </button>
+                  </form>
+                  <form method="POST" action="{{ route('admin.invitations.revoke', $invite) }}" onsubmit="return confirm('Revoke this invitation?');">
+                    @csrf
+                    <button type="submit" class="secondary-button" style="color: #dc2626; border-color: #fca5a5; font-size: 0.85rem;">
+                      <x-icon name="close" class="btn-icon" />
+                      <span>Revoke</span>
+                    </button>
+                  </form>
+                </div>
+              @elseif ($invite->status === \App\Enums\InvitationStatus::ACCEPTED)
+                <div style="padding: 0.75rem; background: #ecfdf5; border-radius: 6px; font-size: 0.85rem; color: #065f46;">
+                  ✓ Account activated on {{ $invite->accepted_at?->format('M d, Y H:i') }}
+                  @if ($invite->user)
+                    <div style="margin-top: 0.35rem;">
+                      <a href="{{ route('admin.users.show', $invite->user) }}" style="font-weight: 600; color: #047857; text-decoration: underline;">View User Account &rarr;</a>
+                    </div>
+                  @endif
+                </div>
+              @else
+                <form method="POST" action="{{ route('admin.invitations.send', $application) }}">
+                  @csrf
+                  <button type="submit" class="primary-button" style="width: 100%; font-size: 0.85rem;">
+                    <x-icon name="mail" class="btn-icon" />
+                    <span>Send New Invitation</span>
+                  </button>
+                </form>
+              @endif
+            @else
+              <p style="font-size: 0.88rem; color: #475569; margin-bottom: 1rem;">
+                This application has been approved, but an invitation has not been issued yet.
+              </p>
+              <form method="POST" action="{{ route('admin.invitations.send', $application) }}">
+                @csrf
+                <button type="submit" class="primary-button" style="width: 100%; font-size: 0.85rem;">
+                  <x-icon name="mail" class="btn-icon" />
+                  <span>Send Invitation Email</span>
+                </button>
+              </form>
+            @endif
+          </div>
+        </div>
+      @endif
 
       {{-- Update Internal Notes --}}
       <div class="content-panel">
@@ -211,9 +286,11 @@
               <label class="form-label" for="update_notes">Internal Admin Notes</label>
               <textarea id="update_notes" name="admin_notes" class="form-input" rows="3">{{ old('admin_notes', $application->admin_notes) }}</textarea>
             </div>
-            <button type="submit" class="secondary-button" style="width: 100%;">
-              <span>Update Notes</span>
-            </button>
+            <div class="form-actions" style="margin-top: 1rem; padding-top: 0; border-top: none;">
+              <button type="submit" class="secondary-button" style="width: 100%;">
+                <span>Update Notes</span>
+              </button>
+            </div>
           </form>
         </div>
       </div>

@@ -6,6 +6,7 @@ use App\Services\BusinessAddressService;
 use App\Services\BusinessSettingsService;
 use App\Services\BusinessSocialLinksService;
 use App\Services\CollaborationManager;
+use App\Services\ManagedLinkService;
 use App\Services\SecurityMonitor;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
@@ -24,6 +25,7 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->app->singleton(BusinessSettingsService::class);
         $this->app->singleton(BusinessSocialLinksService::class);
+        $this->app->singleton(ManagedLinkService::class);
         $this->app->singleton(BusinessAddressService::class);
         $this->app->singleton(CollaborationManager::class);
         $this->app->singleton(SecurityMonitor::class);
@@ -121,20 +123,28 @@ class AppServiceProvider extends ServiceProvider
             return Limit::perMinutes(15, 3)->by($request->ip());
         });
 
-        // Share dynamic database-driven business settings across all views
-        View::composer('*', function ($view) {
+        // Share dynamic database-driven business settings and managed links across layouts and page views (skipping leaf components for speed)
+        View::composer(['layouts.*', 'pages.*'], function ($view) {
             try {
                 $settingsService = app(BusinessSettingsService::class);
                 $socialService = app(BusinessSocialLinksService::class);
                 $addressService = app(BusinessAddressService::class);
+                $managedLinkService = app(ManagedLinkService::class);
+
+                $managedSocial = $managedLinkService->getSocialLinks();
+                $legacySocial = $socialService->getActive();
 
                 $view->with('businessSettings', $settingsService->getAll());
-                $view->with('businessSocialLinks', $socialService->getActive());
+                $view->with('businessSocialLinks', $managedSocial->isNotEmpty() ? $managedSocial : $legacySocial);
+                $view->with('managedLinks', $managedLinkService->getActive());
+                $view->with('managedSocialLinks', $managedSocial);
                 $view->with('businessAddresses', $addressService->getActive());
                 $view->with('primaryAddress', $addressService->getPrimary());
             } catch (\Throwable $e) {
                 $view->with('businessSettings', []);
                 $view->with('businessSocialLinks', collect());
+                $view->with('managedLinks', collect());
+                $view->with('managedSocialLinks', collect());
                 $view->with('businessAddresses', collect());
                 $view->with('primaryAddress', null);
             }

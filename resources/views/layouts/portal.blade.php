@@ -11,11 +11,14 @@
       href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="{{ asset('styles.css') }}" />
+    <link rel="stylesheet" href="{{ asset('styles.min.css') }}?v={{ file_exists(public_path('styles.min.css')) ? filemtime(public_path('styles.min.css')) : '1.0' }}" />
+    <script src="{{ asset('admin-nav.js') }}?v={{ file_exists(public_path('admin-nav.js')) ? filemtime(public_path('admin-nav.js')) : '1.0' }}" defer></script>
   </head>
   <body class="dashboard-body">
     <div class="dashboard-shell">
-      <aside class="dashboard-sidebar" aria-label="Portal navigation">
+      <div class="sidebar-backdrop" id="sidebar-backdrop" aria-hidden="true"></div>
+
+      <aside class="dashboard-sidebar" id="admin-sidebar" aria-label="Portal navigation">
         <div class="sidebar-header">
           <a class="brand brand--sidebar" href="{{ route('home') }}">
             <span class="brand__mark" aria-hidden="true"><span class="brand__mark-inner">T</span></span>
@@ -24,6 +27,9 @@
               <span class="brand__subtitle">Partner Network</span>
             </span>
           </a>
+          <button type="button" class="sidebar-close-btn" id="sidebar-close-btn" aria-label="Close navigation menu">
+            <x-icon name="close" class="sidebar-icon" />
+          </button>
         </div>
 
         <nav class="sidebar-nav">
@@ -45,9 +51,19 @@
         </div>
       </aside>
 
-      <div class="dashboard-main-wrapper">
+      <div class="dashboard-main-wrapper" id="dashboard-main-wrapper">
         <header class="dashboard-topbar">
           <div class="topbar-left">
+            <button
+              type="button"
+              class="sidebar-toggle-btn"
+              id="sidebar-toggle-btn"
+              aria-controls="admin-sidebar"
+              aria-expanded="false"
+              aria-label="Open navigation menu"
+            >
+              <x-icon name="menu" class="topbar-icon" />
+            </button>
             <a href="{{ route('home') }}" class="topbar-public-link">
               <x-icon name="home" class="topbar-icon" />
               <span>Back to Main Website</span>

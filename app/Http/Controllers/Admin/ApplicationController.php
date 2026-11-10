@@ -11,6 +11,7 @@ use App\Models\CollaboratorProfile;
 use App\Models\PartnerProfile;
 use App\Models\User;
 use App\Services\CollaborationManager;
+use App\Services\InvitationService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -20,7 +21,8 @@ use Illuminate\View\View;
 class ApplicationController extends Controller
 {
     public function __construct(
-        protected CollaborationManager $collaborationManager
+        protected CollaborationManager $collaborationManager,
+        protected InvitationService $invitationService
     ) {}
 
     public function index(Request $request): View
@@ -147,13 +149,8 @@ class ApplicationController extends Controller
                 'admin_notes' => $validated['admin_notes'] ?? $appRecord->admin_notes ?? 'Application approved and onboarding invitation token generated.',
             ]);
 
-            ActivityLog::log('application.approved', $appRecord, [
-                'user_id' => $user->id,
-                'role' => $role->value,
-                'token' => $invitationToken,
-            ]);
-
-            $inviteUrl = route('invitation.accept', $invitationToken);
+            $inviteResult = $this->invitationService->createAndSendInvitation($appRecord, $request->user());
+            $inviteUrl = route('invitation.accept', ['token' => $inviteResult['plain_token']]);
 
             // Enforce collaboration capacity if application is collaborator
             if ($appRecord->type === 'collaborator') {

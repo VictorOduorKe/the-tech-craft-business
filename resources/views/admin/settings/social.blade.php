@@ -10,6 +10,19 @@
   </div>
 </div>
 
+<div style="background: #eef2ff; border: 1px solid #c7d2fe; border-radius: 8px; padding: 1rem 1.25rem; margin-bottom: 1.5rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem;">
+  <div style="display: flex; align-items: center; gap: 0.75rem;">
+    <x-icon name="link" style="width: 22px; height: 22px; fill: var(--navy-primary);" />
+    <div>
+      <strong style="color: var(--navy-primary);">Centralized Link Management is now active</strong>
+      <p style="margin: 0.15rem 0 0 0; font-size: 0.85rem; color: #475569;">Social media links have been migrated to the centralized Link Management module, allowing categorization, custom icons, and global reuse.</p>
+    </div>
+  </div>
+  <a href="{{ route('admin.links.index', ['category' => 'social']) }}" class="primary-button" style="padding: 0.45rem 0.9rem; font-size: 0.85rem;">
+    <span>Open in Link Management &rarr;</span>
+  </a>
+</div>
+
 <div class="dashboard-split-grid">
   <div class="content-panel">
     <div class="panel-header">
@@ -58,6 +71,11 @@
                   </td>
                   <td style="text-align: right;">
                     <div style="display: flex; gap: 0.35rem; justify-content: flex-end; align-items: center; flex-wrap: wrap;">
+                      <a href="{{ route('admin.settings.social.edit', $link) }}" class="secondary-button" style="padding: 0.35rem 0.65rem; font-size: 0.8rem;">
+                        <x-icon name="edit" class="btn-icon" style="width: 13px; height: 13px;" />
+                        <span>Edit</span>
+                      </a>
+
                       <form method="POST" action="{{ route('admin.settings.social.toggle', $link) }}" style="display: inline;">
                         @csrf
                         <button type="submit" class="secondary-button" style="padding: 0.35rem 0.65rem; font-size: 0.8rem;">
@@ -73,61 +91,6 @@
                         </button>
                       </form>
                     </div>
-
-                    {{-- Collapsible Edit Form --}}
-                    <details style="margin-top: 0.5rem; text-align: left;">
-                      <summary style="font-size: 0.75rem; color: var(--navy-primary); cursor: pointer; text-decoration: underline;">
-                        Edit Channel
-                      </summary>
-                      <form method="POST" action="{{ route('admin.settings.social.update', $link) }}" style="margin-top: 0.75rem; padding: 0.75rem; background: #f8fafc; border-radius: 6px; border: 1px solid #e2e8f0;">
-                        @csrf
-                        @method('PUT')
-
-                        <div class="form-group" style="margin-bottom: 0.5rem;">
-                          <label class="form-label" style="font-size: 0.75rem;">Platform Name <span class="required-indicator">*</span></label>
-                          <input type="text" name="platform" class="form-input" style="font-size: 0.8rem; padding: 0.4rem;" value="{{ old('platform', $link->platform) }}" required />
-                        </div>
-
-                        <div class="form-group" style="margin-bottom: 0.5rem;">
-                          <label class="form-label" style="font-size: 0.75rem;">Accessible Label <span class="required-indicator">*</span></label>
-                          <input type="text" name="label" class="form-input" style="font-size: 0.8rem; padding: 0.4rem;" value="{{ old('label', $link->label) }}" required />
-                        </div>
-
-                        <div class="form-group" style="margin-bottom: 0.5rem;">
-                          <label class="form-label" style="font-size: 0.75rem;">Profile / Channel URL (HTTPS) <span class="required-indicator">*</span></label>
-                          <input type="url" name="url" class="form-input" style="font-size: 0.8rem; padding: 0.4rem;" value="{{ old('url', $link->url) }}" required />
-                        </div>
-
-                        <div class="form-row--2col" style="gap: 0.5rem;">
-                          <div class="form-group" style="margin-bottom: 0.5rem;">
-                            <label class="form-label" style="font-size: 0.75rem;">Icon <span class="required-indicator">*</span></label>
-                            <select name="icon" class="form-input" style="font-size: 0.8rem; padding: 0.4rem;" required>
-                              @foreach ($icons as $iconName)
-                                <option value="{{ $iconName }}" {{ $link->icon === $iconName ? 'selected' : '' }}>{{ $iconName }}</option>
-                              @endforeach
-                            </select>
-                          </div>
-
-                          <div class="form-group" style="margin-bottom: 0.5rem;">
-                            <label class="form-label" style="font-size: 0.75rem;">Order Index</label>
-                            <input type="number" name="order_index" class="form-input" style="font-size: 0.8rem; padding: 0.4rem;" value="{{ old('order_index', $link->order_index) }}" min="0" />
-                          </div>
-                        </div>
-
-                        <div class="form-group" style="margin-bottom: 0.5rem;">
-                          <label style="font-size: 0.75rem; display: flex; align-items: center; gap: 0.35rem;">
-                            <input type="checkbox" name="is_active" value="1" {{ $link->is_active ? 'checked' : '' }} />
-                            <span>Active / Publicly Visible</span>
-                          </label>
-                        </div>
-
-                        <div style="margin-top: 0.5rem;">
-                          <button type="submit" class="primary-button" style="padding: 0.4rem 0.8rem; font-size: 0.8rem;">
-                            Save Changes
-                          </button>
-                        </div>
-                      </form>
-                    </details>
                   </td>
                 </tr>
               @endforeach
@@ -180,13 +143,13 @@
         </div>
 
         <div class="form-group">
-          <label style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.88rem; cursor: pointer;">
+          <label class="form-check">
             <input type="checkbox" name="is_active" value="1" {{ old('is_active', true) ? 'checked' : '' }} />
             <span>Active (Publicly Visible)</span>
           </label>
         </div>
 
-        <div style="margin-top: 1.5rem;">
+        <div class="form-actions">
           <button type="submit" class="primary-button">
             <x-icon name="check" class="btn-icon" />
             <span>Add Social Link</span>

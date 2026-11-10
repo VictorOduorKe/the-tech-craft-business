@@ -11,11 +11,15 @@
       href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="{{ asset('styles.css') }}" />
+    <link rel="stylesheet" href="{{ asset('styles.min.css') }}?v={{ file_exists(public_path('styles.min.css')) ? filemtime(public_path('styles.min.css')) : '1.0' }}" />
+    <script src="{{ asset('admin-nav.js') }}?v={{ file_exists(public_path('admin-nav.js')) ? filemtime(public_path('admin-nav.js')) : '1.0' }}" defer></script>
+    <script src="{{ asset('file-upload.js') }}?v={{ file_exists(public_path('file-upload.js')) ? filemtime(public_path('file-upload.js')) : '1.0' }}" defer></script>
   </head>
   <body class="dashboard-body">
     <div class="dashboard-shell">
-      <aside class="dashboard-sidebar" aria-label="Administration navigation">
+      <div class="sidebar-backdrop" id="sidebar-backdrop" aria-hidden="true"></div>
+
+      <aside class="dashboard-sidebar" id="admin-sidebar" aria-label="Administration navigation">
         <div class="sidebar-header">
           <a class="brand brand--sidebar" href="{{ route('admin.dashboard') }}">
             <span class="brand__mark" aria-hidden="true"><span class="brand__mark-inner">T</span></span>
@@ -24,6 +28,9 @@
               <span class="brand__subtitle">Operations Portal</span>
             </span>
           </a>
+          <button type="button" class="sidebar-close-btn" id="sidebar-close-btn" aria-label="Close navigation menu">
+            <x-icon name="close" class="sidebar-icon" />
+          </button>
         </div>
 
         <nav class="sidebar-nav">
@@ -61,6 +68,10 @@
               <x-icon name="folder" class="sidebar-icon" />
               <span>Applications</span>
             </a>
+            <a href="{{ route('admin.invitations.index') }}" class="sidebar-link {{ request()->routeIs('admin.invitations.*') ? 'sidebar-link--active' : '' }}">
+              <x-icon name="mail" class="sidebar-icon" />
+              <span>Account Invitations</span>
+            </a>
             <a href="{{ route('admin.collaborators.index') }}" class="sidebar-link {{ request()->routeIs('admin.collaborators.*') ? 'sidebar-link--active' : '' }}">
               <x-icon name="groups" class="sidebar-icon" />
               <span>Collaborators</span>
@@ -84,6 +95,42 @@
             <a href="{{ route('admin.founders.index') }}" class="sidebar-link {{ request()->routeIs('admin.founders.*') ? 'sidebar-link--active' : '' }}">
               <x-icon name="groups" class="sidebar-icon" />
               <span>Founders & Leadership</span>
+            </a>
+            <a href="{{ route('admin.links.index') }}" class="sidebar-link {{ request()->routeIs('admin.links.*') ? 'sidebar-link--active' : '' }}">
+              <x-icon name="link" class="sidebar-icon" />
+              <span>Link Management</span>
+            </a>
+            <a href="{{ route('admin.icons.index') }}" class="sidebar-link {{ request()->routeIs('admin.icons.*') ? 'sidebar-link--active' : '' }}">
+              <x-icon name="devices" class="sidebar-icon" />
+              <span>Icon Management</span>
+            </a>
+          </div>
+
+          <div class="sidebar-group">
+            <span class="sidebar-group-title">System Monitoring</span>
+            <a href="{{ route('admin.monitoring.analytics') }}" class="sidebar-link {{ request()->routeIs('admin.monitoring.analytics*') || request()->routeIs('admin.monitoring.index') ? 'sidebar-link--active' : '' }}">
+              <x-icon name="dashboard" class="sidebar-icon" />
+              <span>Analytics Dashboard</span>
+            </a>
+            <a href="{{ route('admin.monitoring.user-activities') }}" class="sidebar-link {{ request()->routeIs('admin.monitoring.user-activities*') ? 'sidebar-link--active' : '' }}">
+              <x-icon name="person" class="sidebar-icon" />
+              <span>User Activities</span>
+            </a>
+            <a href="{{ route('admin.monitoring.operations') }}" class="sidebar-link {{ request()->routeIs('admin.monitoring.operations*') ? 'sidebar-link--active' : '' }}">
+              <x-icon name="settings" class="sidebar-icon" />
+              <span>System Operations</span>
+            </a>
+            <a href="{{ route('admin.monitoring.authentication') }}" class="sidebar-link {{ request()->routeIs('admin.monitoring.authentication*') ? 'sidebar-link--active' : '' }}">
+              <x-icon name="security" class="sidebar-icon" />
+              <span>Authentication Monitoring</span>
+            </a>
+            <a href="{{ route('admin.monitoring.errors') }}" class="sidebar-link {{ request()->routeIs('admin.monitoring.errors*') ? 'sidebar-link--active' : '' }}">
+              <x-icon name="warning" class="sidebar-icon" />
+              <span>Error Monitoring</span>
+            </a>
+            <a href="{{ route('admin.monitoring.health') }}" class="sidebar-link {{ request()->routeIs('admin.monitoring.health*') ? 'sidebar-link--active' : '' }}">
+              <x-icon name="devices" class="sidebar-icon" />
+              <span>System Health</span>
             </a>
           </div>
 
@@ -116,7 +163,7 @@
               </a>
               <a href="{{ route('admin.users.index') }}" class="sidebar-link {{ request()->routeIs('admin.users.*') ? 'sidebar-link--active' : '' }}">
                 <x-icon name="groups" class="sidebar-icon" />
-                <span>User Roles</span>
+                <span>User Management</span>
               </a>
             @endif
           </div>
@@ -137,9 +184,19 @@
         </div>
       </aside>
 
-      <div class="dashboard-main-wrapper">
+      <div class="dashboard-main-wrapper" id="dashboard-main-wrapper">
         <header class="dashboard-topbar">
           <div class="topbar-left">
+            <button
+              type="button"
+              class="sidebar-toggle-btn"
+              id="sidebar-toggle-btn"
+              aria-controls="admin-sidebar"
+              aria-expanded="false"
+              aria-label="Open navigation menu"
+            >
+              <x-icon name="menu" class="topbar-icon" />
+            </button>
             <a href="{{ route('home') }}" target="_blank" rel="noopener" class="topbar-public-link">
               <x-icon name="home" class="topbar-icon" />
               <span>View Public Website</span>
@@ -171,5 +228,6 @@
         </main>
       </div>
     </div>
+    @stack('scripts')
   </body>
 </html>

@@ -3,12 +3,53 @@
 @section('title', 'TheTechCraft | Technology Solutions for Modern Businesses')
 @section('description', 'Modern technology solutions that help businesses solve challenges, improve operations, and embrace new opportunities.')
 
+@section('head_preload')
+  <link
+    rel="preload"
+    as="image"
+    type="image/webp"
+    href="{{ asset('assets/images/hero-bg-1280.webp') }}"
+    imagesrcset="{{ asset('assets/images/hero-bg-640.webp') }} 640w,
+                 {{ asset('assets/images/hero-bg-960.webp') }} 960w,
+                 {{ asset('assets/images/hero-bg-1280.webp') }} 1280w,
+                 {{ asset('assets/images/hero-bg-1920.webp') }} 1920w"
+    imagesizes="(max-width: 640px) 100vw, (max-width: 1024px) 100vw, 55vw"
+    fetchpriority="high"
+  />
+@endsection
+
 @section('content')
   {{-- Hero Section Preserving the Authoritative Design Reference & Curves --}}
   <section class="hero" aria-labelledby="hero-title">
     {{-- Authentic Architectural Building Background on Right --}}
     <div class="hero__bg" aria-hidden="true">
-      <img src="{{ asset('assets/images/hero-bg.png') }}" alt="" class="hero__bg-img" />
+      <picture>
+        <source
+          type="image/avif"
+          srcset="{{ asset('assets/images/hero-bg-640.avif') }} 640w,
+                  {{ asset('assets/images/hero-bg-960.avif') }} 960w,
+                  {{ asset('assets/images/hero-bg-1280.avif') }} 1280w,
+                  {{ asset('assets/images/hero-bg-1920.avif') }} 1920w"
+          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 100vw, 55vw"
+        />
+        <source
+          type="image/webp"
+          srcset="{{ asset('assets/images/hero-bg-640.webp') }} 640w,
+                  {{ asset('assets/images/hero-bg-960.webp') }} 960w,
+                  {{ asset('assets/images/hero-bg-1280.webp') }} 1280w,
+                  {{ asset('assets/images/hero-bg-1920.webp') }} 1920w"
+          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 100vw, 55vw"
+        />
+        <img
+          src="{{ asset('assets/images/hero-bg-1280.webp') }}"
+          alt=""
+          class="hero__bg-img"
+          width="1920"
+          height="943"
+          fetchpriority="high"
+          decoding="async"
+        />
+      </picture>
     </div>
 
     {{-- Authoritative Curved Boundary & Accent Swoosh SVGs (Desktop) --}}
@@ -140,31 +181,55 @@
   </section>
 
   {{-- Featured Projects Showcase --}}
-  <section class="content-section" id="projects" aria-labelledby="projects-title">
+  <section class="content-section content-section--projects" id="projects" aria-labelledby="projects-title">
     <div class="section-inner">
       <div class="section-header-block">
         <div>
           <p class="section-kicker">Proven Delivery</p>
           <h2 id="projects-title">Selected project case studies.</h2>
         </div>
-        <a href="{{ route('projects.index') }}" class="view-all-link">View Portfolio &rarr;</a>
+        <a href="{{ route('projects.index') }}" class="view-all-link" aria-label="View complete project portfolio">
+          <span>View Portfolio</span>
+          <span aria-hidden="true">&rarr;</span>
+        </a>
       </div>
 
       <div class="project-grid">
         @forelse ($projects as $project)
           <article class="project-card">
+            <div class="project-card__media">
+              <a href="{{ route('projects.show', $project->slug) }}" aria-label="View {{ $project->name }} case study" tabindex="-1">
+                <x-project-image
+                  :project="$project"
+                  sizes="(max-width: 640px) 100vw, (max-width: 991px) 50vw, 380px"
+                  width="800"
+                  height="450"
+                  class="project-card-img"
+                  loading="lazy"
+                />
+              </a>
+            </div>
             <div class="project-card__content">
-              <span class="project-industry">{{ $project->industry }}</span>
-              <h3 class="project-title">{{ $project->name }}</h3>
+              @if ($project->industry)
+                <span class="project-industry">{{ $project->industry }}</span>
+              @endif
+              <h3 class="project-title">
+                <a href="{{ route('projects.show', $project->slug) }}">{{ $project->name }}</a>
+              </h3>
               <p class="project-summary">{{ $project->summary }}</p>
-              @if ($project->technologies)
-                <div class="tag-cloud">
-                  @foreach (array_slice($project->technologies, 0, 4) as $tech)
+              @if (!empty($project->technologies) && is_array($project->technologies))
+                <div class="tag-cloud" aria-label="Key technologies">
+                  @foreach (array_slice($project->technologies, 0, 3) as $tech)
                     <span class="tag">{{ $tech }}</span>
                   @endforeach
                 </div>
               @endif
-              <a href="{{ route('projects.show', $project->slug) }}" class="card-link">View Case Study &rarr;</a>
+              <div class="project-card__footer">
+                <a href="{{ route('projects.show', $project->slug) }}" class="card-link" aria-label="View {{ $project->name }} case study">
+                  <span>View Case Study</span>
+                  <span aria-hidden="true">&rarr;</span>
+                </a>
+              </div>
             </div>
           </article>
         @empty
@@ -188,22 +253,22 @@
       <div class="process-grid">
         <div class="process-step">
           <span class="process-number">01</span>
-          <h4>Technical Assessment</h4>
+          <h3 class="process-step-title">Technical Assessment</h3>
           <p>We evaluate your requirements, operational constraints, and architecture to build an accurate delivery scope.</p>
         </div>
         <div class="process-step">
           <span class="process-number">02</span>
-          <h4>Team Assembly</h4>
+          <h3 class="process-step-title">Team Assembly</h3>
           <p>We match vetted technical collaborators and business specialists tailored to your specific technology stack.</p>
         </div>
         <div class="process-step">
           <span class="process-number">03</span>
-          <h4>Milestone Execution</h4>
+          <h3 class="process-step-title">Milestone Execution</h3>
           <p>Iterative development with rigorous code reviews, automated security checks, and transparent progress reports.</p>
         </div>
         <div class="process-step">
           <span class="process-number">04</span>
-          <h4>Handoff & Support</h4>
+          <h3 class="process-step-title">Handoff & Support</h3>
           <p>Production deployment, infrastructure documentation, staff onboarding, and proactive support SLAs.</p>
         </div>
       </div>

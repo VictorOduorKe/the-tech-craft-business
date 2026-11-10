@@ -6,6 +6,7 @@ use App\Enums\UserRole;
 use App\Enums\UserStatus;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
@@ -31,6 +32,10 @@ class User extends Authenticatable
         'password',
         'role',
         'status',
+        'blocked_at',
+        'blocked_by',
+        'blocked_reason',
+        'last_login_at',
         'invitation_token',
         'invitation_expires_at',
         'email_verified_at',
@@ -56,6 +61,8 @@ class User extends Authenticatable
     {
         return [
             'email_verified_at' => 'datetime',
+            'last_login_at' => 'datetime',
+            'blocked_at' => 'datetime',
             'invitation_expires_at' => 'datetime',
             'password' => 'hashed',
             'role' => UserRole::class,
@@ -81,6 +88,49 @@ class User extends Authenticatable
     public function isPartner(): bool
     {
         return $this->role === UserRole::PARTNER;
+    }
+
+    public function isVolunteer(): bool
+    {
+        return $this->role === UserRole::VOLUNTEER;
+    }
+
+    public function isBlocked(): bool
+    {
+        return $this->status === UserStatus::BLOCKED
+            || $this->status === UserStatus::SUSPENDED
+            || !is_null($this->blocked_at);
+    }
+
+    public function block(User $admin, string $reason): void
+    {
+        $this->forceFill([
+            'status' => UserStatus::BLOCKED,
+            'blocked_at' => now(),
+            'blocked_by' => $admin->id,
+            'blocked_reason' => $reason,
+            'remember_token' => null,
+        ])->save();
+    }
+
+    public function unblock(): void
+    {
+        $this->update([
+            'status' => UserStatus::ACTIVE,
+            'blocked_at' => null,
+            'blocked_by' => null,
+            'blocked_reason' => null,
+        ]);
+    }
+
+    public function blockedByAdmin(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'blocked_by');
+    }
+
+    public function invitations(): HasMany
+    {
+        return $this->hasMany(Invitation::class);
     }
 
     public function hasRole(UserRole|string|array $roles): bool

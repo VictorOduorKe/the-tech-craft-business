@@ -67,9 +67,13 @@
           </div>
 
           <div class="form-group">
-            <label for="resume" class="form-label">Upload CV / Resume (PDF or Word, max 10MB)</label>
-            <input type="file" id="resume" name="resume" accept=".pdf,.doc,.docx" class="form-file-input" />
-            @error('resume') <p class="form-error">{{ $message }}</p> @enderror
+            <x-file-upload
+              id="resume"
+              name="resume"
+              label="Upload CV / Resume"
+              subhint="PDF or Word (max 10MB)"
+              accept=".pdf,.doc,.docx"
+            />
           </div>
 
           <div class="form-footer">
@@ -107,4 +111,7 @@
     @endif
   </div>
 </section>
+@push('scripts')
+  <script src="{{ asset('file-upload.js') }}?v={{ file_exists(public_path('file-upload.js')) ? filemtime(public_path('file-upload.js')) : '1.0' }}" defer></script>
+@endpush
 @endsection

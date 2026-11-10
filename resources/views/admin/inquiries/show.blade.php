@@ -139,10 +139,12 @@
             <label class="form-label" for="note">Add New Internal Note</label>
             <textarea id="note" name="note" class="form-input" rows="3" placeholder="Record discovery call notes, budget alignments, or technical follow-ups..." required></textarea>
           </div>
-          <button type="submit" class="secondary-button">
-            <x-icon name="add" class="btn-icon" />
-            <span>Post Note</span>
-          </button>
+          <div class="form-actions" style="margin-top: 1rem; padding-top: 0; border-top: none;">
+            <button type="submit" class="secondary-button">
+              <x-icon name="add" class="btn-icon" />
+              <span>Post Note</span>
+            </button>
+          </div>
         </form>
       </div>
     </div>
@@ -182,10 +184,12 @@
             </select>
           </div>
 
-          <button type="submit" class="primary-button" style="width: 100%; margin-top: 1rem;">
-            <x-icon name="check" class="btn-icon" />
-            <span>Update Pipeline State</span>
-          </button>
+          <div class="form-actions" style="margin-top: 1.25rem; padding-top: 0; border-top: none;">
+            <button type="submit" class="primary-button" style="width: 100%;">
+              <x-icon name="check" class="btn-icon" />
+              <span>Update Pipeline State</span>
+            </button>
+          </div>
         </form>
       </div>
     </div>

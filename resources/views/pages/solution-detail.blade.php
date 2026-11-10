@@ -55,9 +55,16 @@
               <article class="project-card">
                 <div class="project-card__content">
                   <span class="project-industry">{{ $project->industry }}</span>
-                  <h3 class="project-title">{{ $project->name }}</h3>
+                  <h3 class="project-title">
+                    <a href="{{ route('projects.show', $project->slug) }}">{{ $project->name }}</a>
+                  </h3>
                   <p class="project-summary">{{ $project->summary }}</p>
-                  <a href="{{ route('projects.show', $project->slug) }}" class="card-link">View Case Study &rarr;</a>
+                  <div class="project-card__footer">
+                    <a href="{{ route('projects.show', $project->slug) }}" class="card-link" aria-label="View {{ $project->name }} case study">
+                      <span>View Case Study</span>
+                      <span aria-hidden="true">&rarr;</span>
+                    </a>
+                  </div>
                 </div>
               </article>
             @endforeach
@@ -76,7 +83,7 @@
       </div>
 
       <div class="sidebar-box sidebar-box--muted">
-        <h4>Need advisory first?</h4>
+        <h3>Need advisory first?</h3>
         <p>We provide exploratory consultations to help you evaluate technical constraints before committing to implementation.</p>
         @if (!empty($businessSettings['business_email']))
           <a href="mailto:{{ $businessSettings['business_email'] }}" class="text-link">{{ $businessSettings['business_email'] }}</a>

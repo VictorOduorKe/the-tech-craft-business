@@ -1,19 +1,22 @@
 @extends('layouts.admin')
 
-@section('title', 'Edit Founder Profile')
+@section('title', 'Edit Founder - ' . $founder->name)
 
 @section('content')
-<div class="dashboard-header-block">
-  <div>
-    <a href="{{ route('admin.founders.index') }}" class="back-link">
-      &larr; Back to Founders & Leadership
-    </a>
-    <h1 class="page-heading">Edit Founder Profile: {{ $founder->name }}</h1>
-    <p class="page-subheading">Update leadership biography, profile photo, social channels, and public display settings.</p>
-  </div>
-</div>
+<x-admin.edit-header
+  :title="'Edit Founder: ' . $founder->name"
+  subtitle="Update executive leadership biography, professional credentials, social profiles, and public showcase status."
+  :breadcrumbs="[
+    ['label' => 'Dashboard', 'url' => route('admin.dashboard')],
+    ['label' => 'Founders & Leadership', 'url' => route('admin.founders.index')],
+    ['label' => $founder->name],
+    ['label' => 'Edit'],
+  ]"
+  :back-url="route('admin.founders.index')"
+  back-label="Back to Founders"
+/>
 
-<div class="content-panel" style="max-width: 900px;">
+<div class="content-panel edit-page-panel">
   <div class="panel-body">
     @if ($errors->any())
       <div style="background: #fef2f2; border: 1px solid #fecaca; border-radius: 8px; padding: 1rem; margin-bottom: 1.5rem; color: #991b1b;">
@@ -64,25 +67,28 @@
             </div>
           @endif
 
-          <input type="file" id="profile_image" name="profile_image" class="form-input form-file-input" accept="image/jpeg,image/png,image/webp" />
+          <x-file-upload
+            id="profile_image"
+            name="profile_image"
+            subhint="Choose a new photo (JPG, PNG, WebP &bull; Max 5MB)"
+            accept="image/jpeg,image/png,image/webp"
+          />
           <div id="image_preview_container" style="margin-top: 0.75rem; display: none;">
             <span style="font-size: 0.75rem; color: #64748b; display: block; margin-bottom: 0.25rem;">New Photo Preview:</span>
             <img id="image_preview" src="" alt="Preview" style="width: 70px; height: 70px; border-radius: 50%; object-fit: cover; border: 2px solid #141a70;" />
           </div>
         </div>
 
-        <div class="form-group">
-          <div class="form-row--2col" style="gap: 1rem;">
-            <div>
-              <label class="form-label" for="display_order">Display Sequence</label>
-              <input type="number" id="display_order" name="display_order" class="form-input" value="{{ old('display_order', $founder->display_order) }}" min="0" />
-            </div>
-            <div style="display: flex; align-items: center; padding-top: 1.8rem;">
-              <label class="form-checkbox" style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
-                <input type="checkbox" name="is_active" value="1" {{ old('is_active', $founder->is_active) ? 'checked' : '' }} />
-                <span style="font-weight: 600; color: #1e293b;">Visible on public About page</span>
-              </label>
-            </div>
+        <div class="form-row--2col">
+          <div class="form-group">
+            <label class="form-label" for="display_order">Display Sequence</label>
+            <input type="number" id="display_order" name="display_order" class="form-input" value="{{ old('display_order', $founder->display_order) }}" min="0" />
+          </div>
+          <div class="form-group" style="justify-content: flex-end;">
+            <label class="form-check" style="margin-bottom: 0.6rem;">
+              <input type="checkbox" name="is_active" value="1" {{ old('is_active', $founder->is_active) ? 'checked' : '' }} />
+              <span>Visible on public About page</span>
+            </label>
           </div>
         </div>
       </div>
@@ -127,10 +133,10 @@
         </div>
       </div>
 
-      <div style="display: flex; gap: 1rem; margin-top: 2rem; border-top: 1px solid #e2e8f0; padding-top: 1.5rem;">
+      <div class="edit-form-actions">
         <button type="submit" class="primary-button">
           <x-icon name="check" class="btn-icon" />
-          <span>Update Founder Profile</span>
+          <span>Save Changes</span>
         </button>
         <a href="{{ route('admin.founders.index') }}" class="secondary-button">Cancel</a>
       </div>

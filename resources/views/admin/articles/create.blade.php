@@ -62,14 +62,14 @@
         <textarea id="seo_description" name="seo_description" class="form-input" rows="2" placeholder="Search engine snippet">{{ old('seo_description') }}</textarea>
       </div>
 
-      <div class="form-group" style="margin-top: 0.5rem;">
-        <label class="form-checkbox" style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+      <div class="form-group">
+        <label class="form-check">
           <input type="checkbox" name="is_published" value="1" {{ old('is_published', true) ? 'checked' : '' }} />
-          <span style="font-weight: 600; color: #1e293b;">Publish immediately on public website</span>
+          <span>Publish immediately on public website</span>
         </label>
       </div>
 
-      <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
+      <div class="form-actions">
         <button type="submit" class="primary-button">
           <x-icon name="check" class="btn-icon" />
           <span>Publish Article</span>

@@ -12,8 +12,8 @@ class FounderSeeder extends Seeder
      */
     public function run(): void
     {
-        $alex = Founder::firstOrCreate(
-            ['name' => 'Alex Ndegwa'],
+        $Victor = Founder::firstOrCreate(
+            ['name' => 'Victor Oduor'],
             [
                 'role' => 'Founder & Principal Systems Architect',
                 'short_description' => 'Systems engineer dedicated to designing high-reliability distributed engines, cloud infrastructure, and technical delivery frameworks.',
@@ -22,25 +22,25 @@ class FounderSeeder extends Seeder
             ]
         );
 
-        if ($alex->wasRecentlyCreated || $alex->socialLinks()->count() === 0) {
-            $alex->socialLinks()->createMany([
+        if ($Victor->wasRecentlyCreated || $Victor->socialLinks()->count() === 0) {
+            $Victor->socialLinks()->createMany([
                 [
                     'platform_name' => 'LinkedIn',
-                    'profile_url' => 'https://linkedin.com/company/thetechcraft',
+                    'profile_url' => 'https://linkedin.com/in/victor-oduor-ke',
                     'icon_identifier' => 'linkedin',
-                    'accessible_label' => 'Alex Ndegwa on LinkedIn',
+                    'accessible_label' => 'Victor Oduor',
                     'display_order' => 0,
                 ],
                 [
                     'platform_name' => 'GitHub',
-                    'profile_url' => 'https://github.com/thetechcraft',
+                    'profile_url' => 'https://github.com/VictorOduorKe',
                     'icon_identifier' => 'github',
-                    'accessible_label' => 'Alex Ndegwa on GitHub',
+                    'accessible_label' => 'Victor Oduor on GitHub',
                     'display_order' => 1,
                 ],
             ]);
 
-            $alex->portfolioLinks()->create([
+            $Victor->portfolioLinks()->create([
                 'title' => 'Enterprise System Architecture Blueprint',
                 'url' => 'https://thetechcraft.co.ke/solutions',
                 'description' => 'Modular enterprise architecture and automated CI/CD deployment pipelines.',
@@ -48,35 +48,42 @@ class FounderSeeder extends Seeder
             ]);
         }
 
-        $brenda = Founder::firstOrCreate(
-            ['name' => 'Brenda Mutua'],
+        $kevin = Founder::firstOrCreate(
+            ['name' => 'Kevin Khaemba'],
+            [
+                'role' => 'Co-Founder & Head of Business Development',
+                'short_description' => 'Business strategist and client engagement lead driving market expansion, partnership development, and revenue growth.',
+                'display_order' => 3,
+                'is_active' => true,
+            ]
+        );      
             [
                 'role' => 'Co-Founder & Head of Product Delivery',
                 'short_description' => 'Technology operations specialist leading client solution scoping, agile delivery milestones, and engineering quality assurance.',
                 'display_order' => 2,
                 'is_active' => true,
             ]
-        );
+        ;
 
-        if ($brenda->wasRecentlyCreated || $brenda->socialLinks()->count() === 0) {
-            $brenda->socialLinks()->createMany([
+        if ($kevin->wasRecentlyCreated || $kevin->socialLinks()->count() === 0) {
+            $kevin->socialLinks()->createMany([
                 [
                     'platform_name' => 'LinkedIn',
-                    'profile_url' => 'https://linkedin.com/company/thetechcraft',
+                    'profile_url' => 'https://linkedin.com/in/kevinkhaemba',
                     'icon_identifier' => 'linkedin',
-                    'accessible_label' => 'Brenda Mutua on LinkedIn',
+                    'accessible_label' => 'Kevin Khaemba on LinkedIn',
                     'display_order' => 0,
                 ],
                 [
                     'platform_name' => 'X',
                     'profile_url' => 'https://x.com/thetechcraft',
                     'icon_identifier' => 'x',
-                    'accessible_label' => 'Brenda Mutua on X',
+                    'accessible_label' => 'Kevin Khaemba on X',
                     'display_order' => 1,
                 ],
             ]);
 
-            $brenda->portfolioLinks()->create([
+            $kevin->portfolioLinks()->create([
                 'title' => 'Client Delivery & Collaboration Governance',
                 'url' => 'https://thetechcraft.co.ke/network',
                 'description' => 'Structured hybrid collaboration network governance model.',
