@@ -439,6 +439,8 @@ a {
   left: 0;
   right: 0;
   width: 100%;
+  max-height: 85vh;
+  overflow-y: auto;
   background: #141a70;
   border-bottom: 2px solid #2844a4;
   padding: 1.5rem 2rem 2rem;
@@ -450,13 +452,19 @@ a {
   display: none;
 }
 
+@media (min-width: 1025px) {
+  .mobile-nav-menu {
+    display: none;
+  }
+}
+
 .mobile-nav {
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
 }
 
-.mobile-nav a {
+.mobile-nav > a {
   color: rgba(255, 255, 255, 0.95);
   text-decoration: none;
   font-family: "Montserrat", sans-serif;
@@ -466,9 +474,9 @@ a {
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
 
-.mobile-nav a:hover,
-.mobile-nav a:focus-visible,
-.mobile-nav a.nav-link--active {
+.mobile-nav > a:hover,
+.mobile-nav > a:focus-visible,
+.mobile-nav > a.nav-link--active {
   color: var(--orange);
 }
 
@@ -478,6 +486,24 @@ a {
   gap: 0.75rem;
   margin-top: 1.25rem;
   padding-top: 0.5rem;
+}
+
+.mobile-nav__actions .secondary-button {
+  padding: 0.65rem 1.25rem;
+  border: 1.5px solid rgba(255, 255, 255, 0.35);
+  border-radius: 9999px;
+  color: var(--white);
+  text-decoration: none;
+  font-family: "Montserrat", sans-serif;
+  font-weight: 600;
+  font-size: 1rem;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.mobile-nav__actions .secondary-button:hover,
+.mobile-nav__actions .secondary-button:focus-visible {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: var(--white);
 }
 
 .hero {

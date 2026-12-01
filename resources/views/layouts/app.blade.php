@@ -124,33 +124,33 @@
             <span class="mobile-nav-toggle__bar" aria-hidden="true"></span>
           </button>
         </div>
-      </header>
 
-      <div id="mobileNavMenu" class="mobile-nav-menu" hidden aria-label="Mobile navigation">
-        <nav class="mobile-nav" aria-label="Mobile navigation links">
-          <a href="{{ route('home') }}" class="{{ request()->routeIs('home') ? 'nav-link--active' : '' }}">Home</a>
-          <a href="{{ route('solutions.index') }}" class="{{ request()->routeIs('solutions.*') ? 'nav-link--active' : '' }}">Solutions</a>
-          <a href="{{ route('projects.index') }}" class="{{ request()->routeIs('projects.*') ? 'nav-link--active' : '' }}">Projects</a>
-          <a href="{{ route('about') }}" class="{{ request()->routeIs('about') ? 'nav-link--active' : '' }}">About</a>
-          <a href="{{ route('network.index') }}" class="{{ request()->routeIs('network.*') ? 'nav-link--active' : '' }}">Our Network</a>
-          <a href="{{ route('articles.index') }}" class="{{ request()->routeIs('articles.*') ? 'nav-link--active' : '' }}">Insights</a>
-          <a href="{{ route('contact') }}" class="{{ request()->routeIs('contact') ? 'nav-link--active' : '' }}">Contact</a>
-          <div class="mobile-nav__actions">
-            @auth
-              @if (auth()->user()->isAdmin())
-                <a class="secondary-button" href="{{ route('admin.dashboard') }}">Admin Dashboard</a>
-              @elseif (auth()->user()->isCollaborator())
-                <a class="secondary-button" href="{{ route('collaborator.dashboard') }}">Collaborator Portal</a>
-              @elseif (auth()->user()->isPartner())
-                <a class="secondary-button" href="{{ route('partner.dashboard') }}">Partner Portal</a>
-              @endif
-            @else
-              <a class="secondary-button" href="{{ route('login') }}">Sign In</a>
-            @endauth
-            <a class="primary-button primary-button--header" href="{{ route('contact') }}"><span class="btn-text--desktop">Request a Consultation</span><span class="btn-text--mobile">Inquiry</span></a>
-          </div>
-        </nav>
-      </div>
+        <div id="mobileNavMenu" class="mobile-nav-menu" hidden aria-label="Mobile navigation">
+          <nav class="mobile-nav" aria-label="Mobile navigation links">
+            <a href="{{ route('home') }}" class="{{ request()->routeIs('home') ? 'nav-link--active' : '' }}">Home</a>
+            <a href="{{ route('solutions.index') }}" class="{{ request()->routeIs('solutions.*') ? 'nav-link--active' : '' }}">Solutions</a>
+            <a href="{{ route('projects.index') }}" class="{{ request()->routeIs('projects.*') ? 'nav-link--active' : '' }}">Projects</a>
+            <a href="{{ route('about') }}" class="{{ request()->routeIs('about') ? 'nav-link--active' : '' }}">About</a>
+            <a href="{{ route('network.index') }}" class="{{ request()->routeIs('network.*') ? 'nav-link--active' : '' }}">Our Network</a>
+            <a href="{{ route('articles.index') }}" class="{{ request()->routeIs('articles.*') ? 'nav-link--active' : '' }}">Insights</a>
+            <a href="{{ route('contact') }}" class="{{ request()->routeIs('contact') ? 'nav-link--active' : '' }}">Contact</a>
+            <div class="mobile-nav__actions">
+              @auth
+                @if (auth()->user()->isAdmin())
+                  <a class="secondary-button" href="{{ route('admin.dashboard') }}">Admin Dashboard</a>
+                @elseif (auth()->user()->isCollaborator())
+                  <a class="secondary-button" href="{{ route('collaborator.dashboard') }}">Collaborator Portal</a>
+                @elseif (auth()->user()->isPartner())
+                  <a class="secondary-button" href="{{ route('partner.dashboard') }}">Partner Portal</a>
+                @endif
+              @else
+                <a class="secondary-button" href="{{ route('login') }}">Sign In</a>
+              @endauth
+              <a class="primary-button primary-button--header" href="{{ route('contact') }}"><span class="btn-text--desktop">Request a Consultation</span><span class="btn-text--mobile">Inquiry</span></a>
+            </div>
+          </nav>
+        </div>
+      </header>
 
       <main id="main-content">
         @if (session('status'))
@@ -274,15 +274,40 @@
         var toggle = document.getElementById('mobileNavToggle');
         var menu = document.getElementById('mobileNavMenu');
         if (toggle && menu) {
-          toggle.addEventListener('click', function() {
+          function setMobileMenuOpen(open) {
+            toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+            menu.hidden = !open;
+            menu.classList.toggle('mobile-nav-menu--open', open);
+          }
+
+          toggle.addEventListener('click', function(e) {
+            e.stopPropagation();
             var expanded = toggle.getAttribute('aria-expanded') === 'true';
-            toggle.setAttribute('aria-expanded', !expanded);
-            if (expanded) {
-              menu.hidden = true;
-              menu.classList.remove('mobile-nav-menu--open');
-            } else {
-              menu.hidden = false;
-              menu.classList.add('mobile-nav-menu--open');
+            setMobileMenuOpen(!expanded);
+          });
+
+          menu.querySelectorAll('a').forEach(function(link) {
+            link.addEventListener('click', function() {
+              setMobileMenuOpen(false);
+            });
+          });
+
+          document.addEventListener('click', function(e) {
+            if (!menu.hidden && !menu.contains(e.target) && !toggle.contains(e.target)) {
+              setMobileMenuOpen(false);
+            }
+          });
+
+          document.addEventListener('keydown', function(e) {
+            if ((e.key === 'Escape' || e.key === 'Esc') && !menu.hidden) {
+              setMobileMenuOpen(false);
+              toggle.focus();
+            }
+          });
+
+          window.addEventListener('resize', function() {
+            if (window.innerWidth > 1024 && !menu.hidden) {
+              setMobileMenuOpen(false);
             }
           });
         }
