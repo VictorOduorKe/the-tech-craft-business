@@ -16,7 +16,7 @@
   <div class="section-inner section-inner--split">
     <div class="contact-info-panel">
       <h2>Direct Contact Details</h2>
-      <p>Our team is based in Nairobi, Kenya and coordinates deliveries across East Africa and international clients.</p>
+      <p>Our team is based in Mombasa, Kenya and coordinates deliveries across East Africa and international clients.</p>
 
       <div class="contact-card-list">
         @if (isset($addresses) && $addresses->isNotEmpty())

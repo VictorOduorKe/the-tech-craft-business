@@ -130,7 +130,7 @@
     </div>
     <div>
       <p>
-        Headquartered in Nairobi, Kenya, TheTechCraft serves local, regional, and international organizations seeking dependable technology partners.
+        Headquartered in Mombasa, Kenya, TheTechCraft serves local, regional, and international organizations seeking dependable technology partners.
       </p>
       <dl class="contact-details-list">
         @if (!empty($settings['address']))
