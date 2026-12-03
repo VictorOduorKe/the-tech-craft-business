@@ -114,7 +114,7 @@
     <div class="hero__content">
       <p class="eyebrow">{{ $settings['eyebrow'] ?? 'Technology Solutions for Modern Businesses' }}</p>
       <h1 id="hero-title">
-        {!! nl2br(e($settings['headline'] ?? "We turn business challenges into\npractical technology solutions.")) !!}
+        {!! nl2br(e($settings['headline'] ?? "We turn business challenges into practical technology solutions.")) !!}
       </h1>
       <p class="cta-line">
         <span class="cta-line__label">Let's Build Something </span>
