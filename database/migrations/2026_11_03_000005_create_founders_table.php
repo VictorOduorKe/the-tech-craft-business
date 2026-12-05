@@ -16,6 +16,7 @@ return new class extends Migration
             $table->string('name');
             $table->string('role');
             $table->text('short_description');
+            $table->string('phone');
             $table->string('profile_image')->nullable();
             $table->integer('display_order')->default(0)->index();
             $table->boolean('is_active')->default(true)->index();

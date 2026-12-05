@@ -39,8 +39,13 @@
           <label class="form-label" for="role">Role / Designation <span class="required-indicator">*</span></label>
           <input type="text" id="role" name="role" class="form-input" value="{{ old('role') }}" placeholder="e.g. Founder & Managing Director" required />
         </div>
+        <div class="form-group">
+          <label class="form-label" for="role">Phone Number <span class="required-indicator">*</span></label>
+          <input type="text" id="phone" name="phone" class="form-input" value="{{ old('phone') }}" placeholder="e.g. +257*****" required />
+        </div>
       </div>
-
+      </div>
+  
       <div class="form-group">
         <label class="form-label" for="short_description">Professional Biography / Description <span class="required-indicator">*</span></label>
         <textarea id="short_description" name="short_description" class="form-input" rows="4" placeholder="Brief professional background, engineering leadership philosophy, or domain focus..." required>{{ old('short_description') }}</textarea>

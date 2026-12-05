@@ -43,6 +43,11 @@
           <label class="form-label" for="role">Role / Designation <span class="required-indicator">*</span></label>
           <input type="text" id="role" name="role" class="form-input" value="{{ old('role', $founder->role) }}" placeholder="e.g. Founder & Managing Director" required />
         </div>
+
+         <div class="form-group">
+          <label class="form-label" for="role">Phone Number <span class="required-indicator">*</span></label>
+          <input type="text" id="phone" name="phone" class="form-input" value="{{ old('role', $founder->phone) }}" placeholder="e.g. Founder & Managing Director" required />
+        </div>
       </div>
 
       <div class="form-group">

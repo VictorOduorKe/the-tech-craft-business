@@ -3923,7 +3923,31 @@ label.form-checkbox span {
   color: var(--navy-primary);
   margin: 0 0 0.25rem 0;
 }
+.founder-phone {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.35rem;
+  margin: 0.4rem 0 0;
+  font-size: 0.88rem;
+  font-weight: 600;
+}
 
+.founder-phone p {
+  margin: 0;
+}
+
+.founder-phone a {
+  color: var(--navy-primary);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.founder-phone a:hover,
+.founder-phone a:focus-visible {
+  color: var(--orange);
+  text-decoration: underline;
+}
 .founder-card__role {
   font-size: 0.88rem;
   font-weight: 600;

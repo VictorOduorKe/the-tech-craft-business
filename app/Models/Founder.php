@@ -16,6 +16,7 @@ class Founder extends Model
         'name',
         'role',
         'short_description',
+        'phone',
         'profile_image',
         'display_order',
         'is_active',

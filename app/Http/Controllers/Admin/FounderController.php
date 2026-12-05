@@ -48,6 +48,7 @@ class FounderController extends Controller
             'name' => $validated['name'],
             'role' => $validated['role'],
             'short_description' => $validated['short_description'],
+            'phone'=>$validated['phone'],
             'profile_image' => $imagePath,
             'display_order' => $validated['display_order'] ?? 0,
             'is_active' => $request->boolean('is_active', true),
@@ -92,6 +93,7 @@ class FounderController extends Controller
         $founder->update([
             'name' => $validated['name'],
             'role' => $validated['role'],
+            'phone'=>$validated['phone'],
             'short_description' => $validated['short_description'],
             'profile_image' => $imagePath,
             'display_order' => $validated['display_order'] ?? 0,
@@ -149,6 +151,7 @@ class FounderController extends Controller
         return $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'role' => ['required', 'string', 'max:255'],
+            'phone' => ['required', 'string', 'max:255'],
             'short_description' => ['required', 'string', 'max:3000'],
             'profile_image' => ['nullable', 'image', 'mimes:jpeg,jpg,png,webp', 'max:5120'],
             'display_order' => ['nullable', 'integer', 'min:0'],

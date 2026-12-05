@@ -84,6 +84,10 @@
             <div class="founder-card__meta">
               <h3 class="founder-card__name">{{ $founder->name }}</h3>
               <p class="founder-card__role">{{ $founder->role }}</p>
+              <div class="founder-phone">
+                <strong>Telephone</strong>
+                <p><a href="tel:{{ preg_replace('/[^\d+]/', '', $founder['phone']) }}">{{ $founder['phone'] }}</a></p>
+              </div>
             </div>
           </div>
 
